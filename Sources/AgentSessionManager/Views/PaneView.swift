@@ -28,6 +28,7 @@ struct PaneView: View {
                 paneHeader
                     .opacity(opacity)
                 Divider()
+                    .opacity(opacity)
                 terminalBody
                 statusLine
                     .opacity(opacity)
@@ -55,7 +56,7 @@ struct PaneView: View {
                 .accessibilityIdentifier("pane-exit-prompt-\(pane.name)")
             }
         }
-        .background(Theme.paneBackground)
+        .background(Theme.paneBackground.opacity(opacity))
         .background {
             GeometryReader { geometry in
                 Color.clear.preference(
@@ -71,7 +72,7 @@ struct PaneView: View {
         .overlay(
             RoundedRectangle(cornerRadius: 8)
                 .strokeBorder(
-                    isActive ? Theme.accent.opacity(0.6) : Color.primary.opacity(0.1),
+                    isActive ? Theme.accent.opacity(0.6) : Color.primary.opacity(0.1 * opacity),
                     lineWidth: isActive ? 3 : 1
                 )
         )
@@ -403,6 +404,7 @@ struct PaneView: View {
                 maximum: effectiveMaximumStatusHeight,
                 focusTarget: appState.activePane?.terminalController?.terminalView,
                 movementSign: -1,
+                opacity: opacity,
                 cancellationKey: statusResizeCancellationKey,
                 onPreview: { statusPreviewHeight = $0 },
                 onCommit: { height, source in

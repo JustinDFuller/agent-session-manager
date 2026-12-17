@@ -70,7 +70,7 @@ If the pane uses a Git worktree managed by Agent Session Manager, closing it may
 
 ## What you should see
 
-The tab bar remains at the top of the window, and panes appear below it in a grid. Adding panes changes the grid layout while keeping each terminal session visible. Panes other than the active pane are faded, so the pane that receives your typing stands out. Click a pane to make it the active pane.
+The tab bar remains at the top of the window, and panes appear below it in a grid. Adding panes changes the grid layout while keeping each terminal session visible. By default, panes other than the active pane are faded, so the pane that receives your typing stands out. Click a pane to make it the active pane.
 
 ### Session names
 

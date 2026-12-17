@@ -427,13 +427,28 @@ final class ScreenshotTests: BaseTestCase {
         let mainWindow = app.windows[mainWindowTitle]
         waitFor(mainWindow)
 
-        let middleTerminal = app.descendants(matching: .any).matching(identifier: "pane-terminal-middle").firstMatch
-        waitFor(middleTerminal)
-        middleTerminal.click()
+        let terminals = ["left", "middle", "right"].map { name in
+            app.descendants(matching: .any).matching(identifier: "pane-terminal-\(name)").firstMatch
+        }
+        for terminal in terminals {
+            waitFor(terminal, timeout: 25)
+        }
+        terminals[1].click()
         let middleName = app.staticTexts.matching(identifier: "pane-name-middle").firstMatch
         let middleActive = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "value == %@", "active"), object: middleName)
         XCTAssertEqual(XCTWaiter.wait(for: [middleActive], timeout: 5), .completed)
+        let textDeadline = Date().addingTimeInterval(20)
+        var faded = terminals.map { brightestLuminance(of: $0) }
+        while faded.contains(where: { $0 < 0.3 }), Date() < textDeadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+            faded = terminals.map { brightestLuminance(of: $0) }
+        }
+        XCTAssertGreaterThan(faded[1], 0.85, "Brightest terminal text (left, middle, right): \(faded)")
+        XCTAssertGreaterThan(faded[0], 0.3, "Brightest terminal text (left, middle, right): \(faded)")
+        XCTAssertGreaterThan(faded[2], 0.3, "Brightest terminal text (left, middle, right): \(faded)")
+        XCTAssertLessThan(faded[0], faded[1] * 0.8, "Brightest terminal text (left, middle, right): \(faded)")
+        XCTAssertLessThan(faded[2], faded[1] * 0.8, "Brightest terminal text (left, middle, right): \(faded)")
         screenshot("inactive-panes-default", app: app, window: mainWindow)
 
         app.typeKey(",", modifierFlags: .command)
@@ -479,6 +494,9 @@ final class ScreenshotTests: BaseTestCase {
         )
         app.typeKey(",", modifierFlags: .command)
         waitForDisappear(opacitySlider)
+        let unfaded = terminals.map { brightestLuminance(of: $0) }
+        XCTAssertEqual(unfaded[0], unfaded[1], accuracy: 0.1, "Brightest terminal text at 100%: \(unfaded)")
+        XCTAssertEqual(unfaded[2], unfaded[1], accuracy: 0.1, "Brightest terminal text at 100%: \(unfaded)")
         screenshot("inactive-panes-100", app: app, window: mainWindow)
     }
 }

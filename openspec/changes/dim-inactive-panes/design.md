@@ -39,7 +39,7 @@ Faded panes get `appSettings.inactivePaneOpacity`; every other pane gets `1`. No
 
 ### Fade the SwiftUI parts and the terminal view separately
 
-SwiftUI's `.opacity` does not reach an AppKit view hosted through `NSViewRepresentable`. A screenshot of a three-pane tab with `.opacity` on the whole cell showed the header and status-line text faded and the terminal text at full brightness. So `PaneView` applies `.opacity` to its SwiftUI parts: the header, the status line, and the error, loading, and exit-prompt panels. It passes the same value to `TerminalRepresentable`, which sets the terminal view's `alphaValue` in `updateNSView`. The terminal view is never inside a SwiftUI `.opacity`, so it cannot be faded twice.
+SwiftUI's `.opacity` does not reach an AppKit view hosted through `NSViewRepresentable`. A screenshot of a three-pane tab with `.opacity` on the whole cell showed the header and status-line text faded and the terminal text at full brightness. So `PaneView` applies the value to its SwiftUI parts: `.opacity` on the header, the divider under it, the status line, and the error, loading, and exit-prompt panels, and the same factor on the pane background and the inactive pane's thin outline. The active pane's accent border is never faded, because the active pane's value is always `1`. `PaneView` also passes the value to the two AppKit views it hosts: `TerminalRepresentable` and the status line's `ResizeHandle` set their view's `alphaValue` in `updateNSView`. `ResizeHandle` defaults the value to `1`, so its other uses are unchanged. No AppKit view is inside a SwiftUI `.opacity`, so none can be faded twice.
 
 `TerminalRepresentable.updateNSView` focuses the terminal only when a pane becomes active, so re-rendering for a new opacity does not pull keyboard focus away from the Settings window.
 
@@ -73,11 +73,11 @@ The event is global, not tied to one pane, so it carries no pane or tab attribut
 
 The pane name in each pane's header (`pane-name-<name>`) gets `.accessibilityValue(isActive ? "active" : "inactive")` and an explicit `.accessibilityLabel(pane.name)`. VoiceOver reads it as, for example, "reader, active", matching `TabButtonView`, which reports "active" and "inactive" for tabs. The value cannot go on the pane cell: the cell is an accessibility container, and macOS reports no value for containers. The explicit label is needed because a macOS text element otherwise reports its text as its value, which the new value would replace.
 
-UI tests read this value to check pane state. Opacity itself cannot be read through accessibility, so the visual check is done with screenshots (tasks group 5).
+UI tests read this value to check pane state. Opacity cannot be read through accessibility, so the screenshot test measures it instead: it reads the brightest pixel of each terminal and checks that inactive terminals are dimmer than the active one at the default, and equally bright at 100%.
 
 ## Risks / Trade-offs
 
-- [A future SwiftUI release might start applying `.opacity` to hosted AppKit views] → The terminal view is never inside a SwiftUI `.opacity`, so its fade comes only from `alphaValue` either way.
+- [A future SwiftUI release might start applying `.opacity` to hosted AppKit views] → The terminal and resize-handle views are never inside a SwiftUI `.opacity`, so their fade comes only from `alphaValue` either way.
 - [The pane background and the window chrome are nearly the same dark gray, so a faded pane's background barely changes] → The fade is visible mainly as dimmer text, which is where the eye looks. The 15% minimum keeps text readable enough to tell which pane is which.
 - [Moving the slider re-renders every visible pane] → `PaneGridView` and each `PaneView` body re-run, and terminal views are reused, not recreated. The screenshot test captures the fade while Settings is still open.
 - [A hand-edited or corrupt settings file] → It falls back to 45% and the app starts normally, as the spec requires. The fallback is not reported, which matches the other settings.

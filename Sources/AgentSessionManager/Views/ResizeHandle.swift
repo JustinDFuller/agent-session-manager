@@ -11,6 +11,7 @@ struct ResizeHandle: NSViewRepresentable {
     var focusTarget: NSResponder?
     var movementSign = 1.0
     var highlighted = false
+    var opacity = 1.0
     let cancellationKey: String
     let onPreview: (Double?) -> Void
     let onCommit: (Double, String) -> Void
@@ -39,6 +40,7 @@ struct ResizeHandle: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: ResizeHandleNativeView, context: Context) {
+        nsView.alphaValue = opacity
         nsView.configure(
             axis: axis,
             identifier: identifier,
