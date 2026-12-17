@@ -439,6 +439,11 @@ struct ContentView: View {
                     appSettings.paneActivityIndicatorsEnabled = config.enabled
                 }
                 if let config = SettingsPersistence.load(
+                    SettingsPersistence.PaneAppearanceConfig.self, from: "pane-appearance-settings.json")
+                {
+                    appSettings.inactivePaneOpacity = config.inactivePaneOpacity
+                }
+                if let config = SettingsPersistence.load(
                     SettingsPersistence.FocusModeConfig.self, from: "focus-mode-settings.json")
                 {
                     appSettings.focusModeTabSwitchBehavior = config.tabSwitchBehavior

@@ -221,6 +221,10 @@ private struct PanesContent: View {
     @State private var showsScrollbackReductionWarning = false
     @State private var scrollbackLinesText = ""
 
+    private var inactivePaneOpacityPercent: String {
+        "\(Int((appSettings.inactivePaneOpacity * 100).rounded()))%"
+    }
+
     var body: some View {
         @Bindable var appSettings = appSettings
         Form {
@@ -282,6 +286,42 @@ private struct PanesContent: View {
                     )
                 }
                 .accessibilityIdentifier("settings-layout-reset-sections")
+            }
+            Section("Appearance") {
+                SettingRow(
+                    title: "Inactive Pane Opacity",
+                    description: "How visible panes other than the active pane are.",
+                    defaultValue: "45%"
+                ) {
+                    HStack(spacing: 8) {
+                        Slider(
+                            value: $appSettings.inactivePaneOpacity,
+                            in: SettingsPersistence.PaneAppearanceConfig.inactivePaneOpacityRange,
+                            step: 0.05
+                        )
+                        .frame(width: 160)
+                        .accessibilityIdentifier("settings-panes-inactive-pane-opacity")
+                        .accessibilityValue(inactivePaneOpacityPercent)
+                        .onChange(of: appSettings.inactivePaneOpacity) { before, after in
+                            let saved = SettingsPersistence.save(
+                                SettingsPersistence.PaneAppearanceConfig(inactivePaneOpacity: after),
+                                to: "pane-appearance-settings.json"
+                            )
+                            TracingService.shared.record(
+                                "settings.inactive_pane_opacity.changed",
+                                attributes: [
+                                    "before": String(before),
+                                    "after": String(after),
+                                    "result": saved ? "saved" : "save_failed",
+                                ]
+                            )
+                        }
+                        Text(inactivePaneOpacityPercent)
+                            .monospacedDigit()
+                            .frame(width: 44, alignment: .trailing)
+                            .accessibilityIdentifier("settings-panes-inactive-pane-opacity-value")
+                    }
+                }
             }
             Section("New Pane") {
                 SettingRow(

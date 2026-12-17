@@ -78,6 +78,8 @@ struct PaneGridView: View {
             )
             let focusedPaneID = tab.focusedPaneID
             let focusedIndex = focusedPaneID.flatMap { focusedID in tab.panes.firstIndex { $0.id == focusedID } }
+            let fadesInactivePanes =
+                tab.panes.count > 1 && focusedIndex == nil && tab.panes.contains { $0.id == appState.activePaneID }
             let topologySignature = tab.panes.map { $0.id.uuidString }.joined(separator: ",")
             let activePaneID = appState.activePaneID?.uuidString ?? "none"
             let columns = preview?.axis == .columns ? preview!.sizes : metrics.columnSizes
@@ -111,6 +113,8 @@ struct PaneGridView: View {
                             tab: tab,
                             isFocused: focusedPaneID == pane.id,
                             canFocus: tab.panes.count > 1,
+                            opacity: fadesInactivePanes && appState.activePaneID != pane.id
+                                ? appSettings.inactivePaneOpacity : 1,
                             onClosePane: onClosePane,
                             onRefreshPane: onRefreshPane,
                             onViewPaneSettings: onViewPaneSettings

@@ -8,6 +8,7 @@ struct PaneGridCell: View {
     let tab: Tab
     let isFocused: Bool
     let canFocus: Bool
+    let opacity: Double
     let onClosePane: (Pane) -> Void
     let onRefreshPane: (Pane) -> Void
     let onViewPaneSettings: (Pane) -> Void
@@ -17,6 +18,7 @@ struct PaneGridCell: View {
             pane: pane,
             isFocused: isFocused,
             canFocus: canFocus,
+            opacity: opacity,
             onClosePane: onClosePane,
             onRefreshPane: onRefreshPane,
             onViewPaneSettings: onViewPaneSettings

@@ -3,8 +3,8 @@ import XCTest
 let mainWindowTitle = "Agent Session Manager (Dev)"
 
 extension XCTestCase {
-    func screenshot(_ name: String, app: XCUIApplication) {
-        let captured = app.windows.firstMatch.screenshot()
+    func screenshot(_ name: String, app: XCUIApplication, window: XCUIElement? = nil) {
+        let captured = (window ?? app.windows.firstMatch).screenshot()
         let attachment = XCTAttachment(screenshot: captured)
         attachment.name = name
         attachment.lifetime = .keepAlways

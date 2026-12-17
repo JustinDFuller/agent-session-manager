@@ -63,6 +63,38 @@ final class SectionResizingSettingsFlowTests: BaseTestCase {
         XCTAssertEqual(restoredCapture.label, "⌘⌥X")
     }
 
+    func testInactivePaneOpacityEditPersistsAfterRelaunch() {
+        app.typeKey(",", modifierFlags: .command)
+        let panesTab = app.descendants(matching: .any)
+            .matching(identifier: "settings-sidebar-panes").firstMatch
+        waitFor(panesTab)
+        panesTab.click()
+
+        let opacitySlider = app.sliders["settings-panes-inactive-pane-opacity"]
+        let opacityLabel = app.staticTexts["settings-panes-inactive-pane-opacity-value"]
+        waitFor(opacitySlider)
+        waitFor(opacityLabel)
+        XCTAssertEqual(opacityLabel.value as? String, "45%")
+        opacitySlider.adjust(toNormalizedSliderPosition: 0)
+        let moved = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value != %@", "45%"), object: opacityLabel)
+        XCTAssertEqual(XCTWaiter.wait(for: [moved], timeout: 5), .completed)
+        let chosen = opacityLabel.value as? String
+        XCTAssertNotNil(chosen)
+
+        app.terminate()
+        XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
+        app.launchArguments = []
+        app.launch()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15))
+
+        app.typeKey(",", modifierFlags: .command)
+        waitFor(panesTab)
+        panesTab.click()
+        waitFor(opacityLabel)
+        XCTAssertEqual(opacityLabel.value as? String, chosen)
+    }
+
     func testResizeShortcutCaptureValidationDisableAndPersistence() {
         app.typeKey(",", modifierFlags: .command)
         let shortcutsTab = app.descendants(matching: .any)

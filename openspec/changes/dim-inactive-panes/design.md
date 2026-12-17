@@ -26,27 +26,31 @@ Settings live on the shared `@Observable` `AppSettings` object. The main window 
 
 ## Decisions
 
-### Apply opacity to the whole grid cell in `PaneGridView`
+### `PaneGridView` decides each pane's opacity
 
-In the `ForEach(tab.panes)` loop, apply `.opacity(...)` to each `PaneGridCell`. A cell is faded when all of these are true:
+In the `ForEach(tab.panes)` loop, `PaneGridView` computes one opacity per pane and passes it through `PaneGridCell` to `PaneView`. A pane is faded when all of these are true:
 
 - the tab has more than one pane;
 - the tab is not in Focus Pane mode (`focusedIndex == nil`);
 - `appState.activePaneID` is one of the tab's panes;
 - this pane is not the active pane.
 
-Faded cells use `appSettings.inactivePaneOpacity`; every other cell uses `1`. No animation is attached, as AGENTS.md requires.
+Faded panes get `appSettings.inactivePaneOpacity`; every other pane gets `1`. No animation is attached, as AGENTS.md requires.
 
-Only `PaneGridView` reads the opacity setting, so moving the slider re-renders the grid but not `PaneView`. `TerminalRepresentable.updateNSView` focuses the terminal only when a pane becomes active, so re-rendering does not pull keyboard focus away from the Settings window.
+### Fade the SwiftUI parts and the terminal view separately
+
+SwiftUI's `.opacity` does not reach an AppKit view hosted through `NSViewRepresentable`. A screenshot of a three-pane tab with `.opacity` on the whole cell showed the header and status-line text faded and the terminal text at full brightness. So `PaneView` applies `.opacity` to its SwiftUI parts: the header, the status line, and the error, loading, and exit-prompt panels. It passes the same value to `TerminalRepresentable`, which sets the terminal view's `alphaValue` in `updateNSView`. The terminal view is never inside a SwiftUI `.opacity`, so it cannot be faded twice.
+
+`TerminalRepresentable.updateNSView` focuses the terminal only when a pane becomes active, so re-rendering for a new opacity does not pull keyboard focus away from the Settings window.
 
 Alternatives considered:
 
-- A translucent color drawn over inactive panes. This needs a separate color for light and dark appearance, and `.allowsHitTesting(false)` so clicks still reach the terminal. Opacity has neither problem.
-- Setting `alphaValue` on the terminal's AppKit view. This would fade only the terminal, not the pane header or status line, and would put a display rule inside the terminal bridge.
+- `.opacity` on the whole `PaneGridCell`. Simplest, but it leaves the terminal, which is most of the pane, unfaded.
+- A translucent color drawn over inactive panes. This needs a separate color for light and dark appearance, and `.allowsHitTesting(false)` so clicks still reach the terminal. It would also have to sit above the AppKit terminal view, which SwiftUI overlays do not reliably do.
 
 ### One settings type owns the range and default
 
-Add `SettingsPersistence.PaneAppearanceConfig` next to `ActivityIndicatorConfig`, saved as `pane-appearance-settings.json` with the key `inactivePaneOpacity`. The type defines `defaultInactivePaneOpacity = 0.7` and `inactivePaneOpacityRange = 0.15...1.0`. Its decoder keeps a value only when it is a finite number inside the range, and otherwise uses the default. This is the same rule `LayoutSettings` applies to Tab Bar Height. The slider reads its range from the same constant.
+Add `SettingsPersistence.PaneAppearanceConfig` next to `ActivityIndicatorConfig`, saved as `pane-appearance-settings.json` with the key `inactivePaneOpacity`. The type defines `defaultInactivePaneOpacity = 0.45` and `inactivePaneOpacityRange = 0.15...1.0`. Its decoder keeps a value only when it is a finite number inside the range, and otherwise uses the default. This is the same rule `LayoutSettings` applies to Tab Bar Height. The slider reads its range from the same constant.
 
 `AppSettings` gets `inactivePaneOpacity: Double`, initialized from the default. `ContentView.task` loads the file in the same place it loads `activity-indicator-settings.json`, which comes after the `--uitesting-skip-restore` guard, so UI tests start from the default unless they relaunch without that flag.
 
@@ -57,7 +61,7 @@ A new file keeps this change from touching how any existing settings file is rea
 
 ### Settings control and its telemetry
 
-Add a new "Appearance" section to `PanesContent`, after "Layout". It holds one `SettingRow` titled "Inactive Pane Opacity" with the default label "70%". The control is a `Slider` bound to `$appSettings.inactivePaneOpacity`, using the shared range with `step: 0.05`, followed by a percentage label. Its accessibility identifier is `settings-panes-inactive-pane-opacity`.
+Add a new "Appearance" section to `PanesContent`, after "Layout". It holds one `SettingRow` titled "Inactive Pane Opacity" with the default label "45%". The control is a `Slider` bound to `$appSettings.inactivePaneOpacity`, using the shared range with `step: 0.05`, followed by a percentage label. The slider's accessibility identifier is `settings-panes-inactive-pane-opacity`, and the percentage label's is `settings-panes-inactive-pane-opacity-value`. UI tests read the label, because the slider reports only a number to accessibility.
 
 `.onChange` saves the file and records `settings.inactive_pane_opacity.changed` with `before`, `after`, and `result` set to `saved` or `save_failed`. This mirrors the Tab Bar Height control. Because of the 5% step, `onChange` fires at most 17 times across a full drag, so saving on every change is cheap.
 
@@ -65,17 +69,19 @@ To get a save result, the generic `SettingsPersistence.save(_:to:)` returns `Boo
 
 The event is global, not tied to one pane, so it carries no pane or tab attributes. It is added to the event catalog in `documentation/features/tracing.md`.
 
-### Accessibility value on the pane cell
+### Accessibility value on the pane's name label
 
-`PaneGridCell` already sets `.accessibilityElement(children: .contain)` and the identifier `pane-<name>`. `PaneGridView` adds `.accessibilityValue(isActive ? "active" : "inactive")` to each cell. This matches `TabButtonView`, which already reports "active" and "inactive" for tabs. UI tests read this value to check pane state. Opacity itself cannot be read through accessibility, so the visual check is done on a Dev build (tasks group 5).
+The pane name in each pane's header (`pane-name-<name>`) gets `.accessibilityValue(isActive ? "active" : "inactive")` and an explicit `.accessibilityLabel(pane.name)`. VoiceOver reads it as, for example, "reader, active", matching `TabButtonView`, which reports "active" and "inactive" for tabs. The value cannot go on the pane cell: the cell is an accessibility container, and macOS reports no value for containers. The explicit label is needed because a macOS text element otherwise reports its text as its value, which the new value would replace.
+
+UI tests read this value to check pane state. Opacity itself cannot be read through accessibility, so the visual check is done with screenshots (tasks group 5).
 
 ## Risks / Trade-offs
 
-- [SwiftUI `.opacity` might not fade the hosted AppKit terminal view] → Group 5 checks this on a Dev build with screenshots before the change is finished. If the terminal does not fade, the fallback is to set the hosted view's `alphaValue` from the same faded/not-faded decision, passed into `TerminalRepresentable`.
-- [At low opacity, the window background shows through the pane's opaque background, so faded panes take on the window chrome color] → This is expected for a fade. The 15% minimum keeps text readable enough to tell which pane is which.
-- [Moving the slider re-renders every visible pane grid] → Only `PaneGridView`'s body re-runs, and terminal views are reused, not recreated. Live dragging is part of the Dev-build check.
-- [A hand-edited or corrupt settings file] → It falls back to 70% and the app starts normally, as the spec requires. The fallback is not reported, which matches the other settings.
+- [A future SwiftUI release might start applying `.opacity` to hosted AppKit views] → The terminal view is never inside a SwiftUI `.opacity`, so its fade comes only from `alphaValue` either way.
+- [The pane background and the window chrome are nearly the same dark gray, so a faded pane's background barely changes] → The fade is visible mainly as dimmer text, which is where the eye looks. The 15% minimum keeps text readable enough to tell which pane is which.
+- [Moving the slider re-renders every visible pane] → `PaneGridView` and each `PaneView` body re-run, and terminal views are reused, not recreated. The screenshot test captures the fade while Settings is still open.
+- [A hand-edited or corrupt settings file] → It falls back to 45% and the app starts normally, as the spec requires. The fallback is not reported, which matches the other settings.
 
 ## Migration Plan
 
-No migration. Until the user changes the setting, the new file does not exist, and everyone gets the 70% default on their first launch after updating. Rolling back means reverting the change. A leftover `pane-appearance-settings.json` is then ignored.
+No migration. Until the user changes the setting, the new file does not exist, and everyone gets the 45% default on their first launch after updating. Rolling back means reverting the change. A leftover `pane-appearance-settings.json` is then ignored.

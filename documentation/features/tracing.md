@@ -70,6 +70,7 @@ Each file is trimmed at the fixed 10 MB cap. `TraceCleanupService` removes files
 | Terminal | `terminal.process.started`, `terminal.process.exited`, `terminal.attention.delivered`, `terminal.clipboard.copied`, `terminal.clipboard.pasted`, `terminal.scrollback.changed` |
 | Status line | `statusline.monitor.started`, `statusline.monitor.stopped`, `statusline.settings_file.written`, `statusline.attention.received`, `statusline.attention.suppressed`, `statusline.attention.recovered`, `statusline.attention.read_failed`, `statusline.payload.applied`, `statusline.payload.decode_failed`, `statusline.payload.stale_recovered`, `statusline.pr_transition`, `statusline.migration.gitworktree_dropped`, `statusline.migration.worktreebranch_merged`, `statusline.custom_field.exec_started`, `statusline.custom_field.exec_succeeded`, `statusline.custom_field.exec_failed`, `statusline.custom_field.exec_stale`, `statusline.custom_field.run_now`, `statusline.hook.event` |
 | Layout resizing | `layout.resize.completed`, `layout.resize.canceled`, `layout.resize.reset`, `layout.resize.persistence_failed` |
+| Settings | `settings.inactive_pane_opacity.changed` |
 | Invariants | `statusline.worktree.name_mismatch`, `statusline.lines.source_mismatch`, `statusline.claude.stop_background_state_missing`, `app.bundle_identity.preferred_url_mismatch`, `cursor.agent_control.bridge_missing`, `app.launch.auxiliary_window_opened`, `app.launch.auxiliary_windows_checked`, `invariant.log.write_failed`, `terminal.clipboard.copy_without_selection` |
 | Auxiliary windows | `app.auxiliary_window.opened` records the explicitly requested dashboard identifier |
 | Notifications | `notification.auth.requested`, `notification.pane_attention.posted`, `notification.pane_attention.skipped`, `notification.pr_merged.posted`, `notification.pr_merged.skipped`, `notification.pr_closed.posted`, `notification.pr_closed.skipped`, `notification.response.navigation` |
@@ -82,6 +83,8 @@ Each decoded Claude `Stop` is traced as `statusline.hook.event` with a `decision
 Not every existing span is pane scoped. Pane-scoped spans should carry `pane.id`, `pane.name`, `tab.id`, and `tab.name`; runtime changes must follow `instrument-runtime-telemetry`.
 
 Layout-resize records use bounded `section`, `axis`, `source`, `before`, `after`, and `result` attributes. For `layout.resize.reset`, `source` is `pointer` for double-clicking a resize handle and `menu` for selecting its local reset item. Grid changes carry tab identity, status viewport changes carry pane and owning-tab identity, and keyboard grid changes also carry the selected `boundary.index`, `direction`, and `action` (`normal_step` or `larger_step`). Persistence failures use `layout.resize.persistence_failed`; they do not include file paths or terminal contents.
+
+`settings.inactive_pane_opacity.changed` is recorded each time the Inactive Pane Opacity slider changes. It carries `before` and `after` as the opacity fraction (for example `0.45`) and `result` set to `saved` or `save_failed`. It is global, so it carries no pane or tab attributes.
 
 ## Diagnosis
 

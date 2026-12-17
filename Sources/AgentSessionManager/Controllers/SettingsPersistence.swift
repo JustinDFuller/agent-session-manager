@@ -150,9 +150,15 @@ struct SettingsPersistence {
         }
     }
 
-    static func save<Value: Encodable>(_ value: Value, to filename: String) {
-        guard let data = try? JSONEncoder().encode(value) else { return }
-        try? data.write(to: appSupportDir.appending(path: filename))
+    @discardableResult
+    static func save<Value: Encodable>(_ value: Value, to filename: String) -> Bool {
+        guard let data = try? JSONEncoder().encode(value) else { return false }
+        do {
+            try data.write(to: appSupportDir.appending(path: filename))
+            return true
+        } catch {
+            return false
+        }
     }
 
     @discardableResult
@@ -528,6 +534,35 @@ struct SettingsPersistence {
         func encode(to encoder: Encoder) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(enabled, forKey: .enabled)
+        }
+    }
+
+    struct PaneAppearanceConfig: Codable {
+        static let defaultInactivePaneOpacity = 0.45
+        static let inactivePaneOpacityRange: ClosedRange<Double> = 0.15...1.0
+
+        var inactivePaneOpacity: Double = PaneAppearanceConfig.defaultInactivePaneOpacity
+
+        enum CodingKeys: String, CodingKey {
+            case inactivePaneOpacity
+        }
+
+        init(inactivePaneOpacity: Double) {
+            self.inactivePaneOpacity = inactivePaneOpacity
+        }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            if let value = try? container.decode(Double.self, forKey: .inactivePaneOpacity), value.isFinite,
+                Self.inactivePaneOpacityRange.contains(value)
+            {
+                inactivePaneOpacity = value
+            }
+        }
+
+        func encode(to encoder: Encoder) throws {
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            try container.encode(inactivePaneOpacity, forKey: .inactivePaneOpacity)
         }
     }
 

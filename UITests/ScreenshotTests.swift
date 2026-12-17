@@ -418,4 +418,67 @@ final class ScreenshotTests: BaseTestCase {
 
         screenshot("invariant-dashboard")
     }
+
+    func testInactivePaneDimmingScreenshots() {
+        createTab(named: "DimTab")
+        createPane(named: "left")
+        createPane(named: "middle")
+        createPane(named: "right")
+        let mainWindow = app.windows[mainWindowTitle]
+        waitFor(mainWindow)
+
+        let middleTerminal = app.descendants(matching: .any).matching(identifier: "pane-terminal-middle").firstMatch
+        waitFor(middleTerminal)
+        middleTerminal.click()
+        let middleName = app.staticTexts.matching(identifier: "pane-name-middle").firstMatch
+        let middleActive = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@", "active"), object: middleName)
+        XCTAssertEqual(XCTWaiter.wait(for: [middleActive], timeout: 5), .completed)
+        screenshot("inactive-panes-default", app: app, window: mainWindow)
+
+        app.typeKey(",", modifierFlags: .command)
+        let panesTab = app.descendants(matching: .any).matching(identifier: "settings-sidebar-panes").firstMatch
+        waitFor(panesTab)
+        panesTab.click()
+        let opacitySlider = app.sliders["settings-panes-inactive-pane-opacity"]
+        let opacityLabel = app.staticTexts["settings-panes-inactive-pane-opacity-value"]
+        waitFor(opacitySlider)
+        opacitySlider.adjust(toNormalizedSliderPosition: 0)
+        let lowered = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value != %@", "45%"), object: opacityLabel)
+        XCTAssertEqual(XCTWaiter.wait(for: [lowered], timeout: 5), .completed)
+        screenshot("inactive-panes-lowered-settings-open", app: app, window: mainWindow)
+        app.typeKey(",", modifierFlags: .command)
+        waitForDisappear(opacitySlider)
+        screenshot("inactive-panes-lowered", app: app, window: mainWindow)
+
+        let middleHeader = app.descendants(matching: .any).matching(identifier: "pane-header-middle").firstMatch
+        waitFor(middleHeader)
+        middleHeader.doubleClick()
+        let showAll = app.buttons["pane-show-all-middle"].firstMatch
+        waitFor(showAll)
+        screenshot("inactive-panes-focus-mode", app: app, window: mainWindow)
+        showAll.click()
+        waitFor(app.staticTexts["pane-name-left"].firstMatch)
+        screenshot("inactive-panes-after-focus-mode", app: app, window: mainWindow)
+
+        app.typeKey(",", modifierFlags: .command)
+        waitFor(panesTab)
+        panesTab.click()
+        waitFor(opacitySlider)
+        var attempts = 0
+        while opacityLabel.value as? String != "100%", attempts < 5 {
+            opacitySlider.adjust(toNormalizedSliderPosition: 1)
+            attempts += 1
+        }
+        let reached100 = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@", "100%"), object: opacityLabel)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [reached100], timeout: 5), .completed,
+            "Inactive Pane Opacity after moving the slider: \(String(describing: opacityLabel.value)), slider position \(opacitySlider.normalizedSliderPosition)"
+        )
+        app.typeKey(",", modifierFlags: .command)
+        waitForDisappear(opacitySlider)
+        screenshot("inactive-panes-100", app: app, window: mainWindow)
+    }
 }

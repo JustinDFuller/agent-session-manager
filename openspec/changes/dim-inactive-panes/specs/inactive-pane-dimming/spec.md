@@ -60,12 +60,12 @@ While a tab is in Focus Pane mode, the one pane it shows MUST be drawn at full o
 
 ### Requirement: Inactive Pane Opacity setting
 
-The Panes section of the Settings window MUST offer an Inactive Pane Opacity control that shows its value as a percentage. Its range MUST be 15% to 100% in 5% steps, and its default MUST be 70%. At 100%, no pane is faded.
+The Panes section of the Settings window MUST offer an Inactive Pane Opacity control that shows its value as a percentage. Its range MUST be 15% to 100% in 5% steps, and its default MUST be 45%. At 100%, no pane is faded.
 
 #### Scenario: First launch
 
 - **WHEN** a user opens Settings → Panes without ever having changed the setting
-- **THEN** Inactive Pane Opacity shows 70% and panes other than the active pane are drawn at 70% opacity
+- **THEN** Inactive Pane Opacity shows 45% and panes other than the active pane are drawn at 45% opacity
 
 #### Scenario: Turning the fade off
 
@@ -83,12 +83,12 @@ Changing Inactive Pane Opacity MUST update every visible pane as the control mov
 
 #### Scenario: Adjusting with panes visible
 
-- **WHEN** a tab shows three panes and a user moves Inactive Pane Opacity from 70% to 40%
-- **THEN** the two panes other than the active pane are drawn at 40% opacity while Settings is still open
+- **WHEN** a tab shows three panes and a user moves Inactive Pane Opacity from 45% to 25%
+- **THEN** the two panes other than the active pane are drawn at 25% opacity while Settings is still open
 
 ### Requirement: Opacity setting persists
 
-The chosen Inactive Pane Opacity MUST be kept when the app quits and is opened again. If the saved value is missing, unreadable, or outside 15% to 100%, the app MUST use 70% instead and MUST still start normally.
+The chosen Inactive Pane Opacity MUST be kept when the app quits and is opened again. If the saved value is missing, unreadable, or outside 15% to 100%, the app MUST use 45% instead and MUST still start normally.
 
 #### Scenario: Relaunch keeps the value
 
@@ -98,7 +98,7 @@ The chosen Inactive Pane Opacity MUST be kept when the app quits and is opened a
 #### Scenario: Saved value out of range
 
 - **WHEN** the app starts and the saved Inactive Pane Opacity is 5%
-- **THEN** the app starts normally and Inactive Pane Opacity shows 70%
+- **THEN** the app starts normally and Inactive Pane Opacity shows 45%
 
 ### Requirement: Panes report whether they are active
 

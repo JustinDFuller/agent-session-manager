@@ -7,6 +7,7 @@ struct PaneView: View {
     let pane: Pane
     let isFocused: Bool
     let canFocus: Bool
+    let opacity: Double
     let onClosePane: (Pane) -> Void
     let onRefreshPane: (Pane) -> Void
     let onViewPaneSettings: (Pane) -> Void
@@ -25,9 +26,11 @@ struct PaneView: View {
         ZStack {
             VStack(spacing: 0) {
                 paneHeader
+                    .opacity(opacity)
                 Divider()
                 terminalBody
                 statusLine
+                    .opacity(opacity)
             }
 
             if case .exited(let code) = pane.terminalController?.processState,
@@ -48,6 +51,7 @@ struct PaneView: View {
                 .background(Theme.overlayMaterial)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.primary.opacity(0.1)))
+                .opacity(opacity)
                 .accessibilityIdentifier("pane-exit-prompt-\(pane.name)")
             }
         }
@@ -336,6 +340,8 @@ struct PaneView: View {
 
             Text(pane.name)
                 .accessibilityIdentifier("pane-name-\(pane.name)")
+                .accessibilityLabel(pane.name)
+                .accessibilityValue(appState.activePaneID == pane.id ? "active" : "inactive")
                 .font(.system(size: 11, weight: .semibold, design: .monospaced))
                 .foregroundStyle(.primary)
                 .lineLimit(1)
@@ -498,6 +504,7 @@ struct PaneView: View {
             TerminalRepresentable(
                 controller: controller,
                 isActive: isActive,
+                opacity: opacity,
                 scrollbackLimit: pane.effectiveScrollback,
                 scrollbackSource: pane.scrollbackOverride == nil ? "global" : "pane_override",
                 paneID: pane.id.uuidString,
@@ -524,9 +531,11 @@ struct PaneView: View {
             .clipShape(RoundedRectangle(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.primary.opacity(0.1)))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .opacity(opacity)
             .accessibilityIdentifier("pane-error-overlay-\(pane.name)")
         } else if case .loading = pane.setupState {
             paneLoadingView
+                .opacity(opacity)
         } else {
             Theme.paneBackground
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -7,9 +7,9 @@ When a tab shows several panes side by side, the only sign of which pane is rece
 ## What Changes
 
 - In a tab that shows two or more panes side by side, every pane except the active pane is drawn faded. The active pane is the one that receives keystrokes. Clicking or switching to another pane moves the fade immediately.
-- A new **Inactive Pane Opacity** slider in Settings → Panes controls how faded those panes are. It runs from 15% to 100%, defaults to 70%, and 100% turns the fade off. The 70% default and 15% minimum match Ghostty's `unfocused-split-opacity` setting.
+- A new **Inactive Pane Opacity** slider in Settings → Panes controls how faded those panes are. It runs from 15% to 100%, defaults to 45%, and 100% turns the fade off. The 15% minimum matches Ghostty's `unfocused-split-opacity` setting.
 - Moving the slider updates the panes on screen right away, with no restart, and the chosen value is kept across relaunches.
-- A saved value that is missing, unreadable, or outside the allowed range is replaced by the 70% default.
+- A saved value that is missing, unreadable, or outside the allowed range is replaced by the 45% default.
 - The active pane's accent border stays as it is.
 - Each pane reports to accessibility whether it is the active pane.
 

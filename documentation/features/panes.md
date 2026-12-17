@@ -42,7 +42,7 @@ Each pane shows a configurable status bar at the bottom (model, cost, context us
 
 ## Focus mode
 
-The active pane has a 3-point accent-colored border so it is easier to identify in the grid. Click a pane to make it active.
+The active pane has a 3-point accent-colored border so it is easier to identify in the grid. Click a pane to make it active. Every other pane in the same tab is drawn at the **Inactive Pane Opacity** setting, which ranges from 15% to 100% with a default of 45%. At 100% the fade is off. The fade does not apply in Focus Pane mode, where only the focused pane is shown. The setting lives in **Settings → Panes → Appearance** and is saved to `pane-appearance-settings.json`.
 
 When a tab contains multiple panes, double-click a pane header or right-click and choose **Focus This Pane** to give that terminal the full tab body while keeping the tab bar visible. See [focus-pane.md]({{ '/documentation/features/focus-pane/' | relative_url }}).
 
