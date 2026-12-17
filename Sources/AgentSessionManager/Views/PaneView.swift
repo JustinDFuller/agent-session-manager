@@ -540,6 +540,7 @@ struct PaneView: View {
                 .opacity(opacity)
         } else {
             Theme.paneBackground
+                .opacity(opacity)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .layoutPriority(1)
         }

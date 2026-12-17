@@ -458,17 +458,22 @@ final class ScreenshotTests: BaseTestCase {
         waitFor(opacitySlider)
         opacitySlider.adjust(toNormalizedSliderPosition: 0)
         let lowered = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "value != %@", "45%"), object: opacityLabel)
-        XCTAssertEqual(XCTWaiter.wait(for: [lowered], timeout: 5), .completed)
+            predicate: NSPredicate(format: "value IN %@", ["15%", "20%", "25%", "30%"]), object: opacityLabel)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [lowered], timeout: 5), .completed,
+            "Inactive Pane Opacity after moving the slider down: \(String(describing: opacityLabel.value))")
+        let loweredValue = String(describing: opacityLabel.value)
         screenshot("inactive-panes-lowered-settings-open", app: app, window: mainWindow)
         app.typeKey(",", modifierFlags: .command)
         waitForDisappear(opacitySlider)
         let loweredBrightness = terminals.map { brightestLuminance(of: $0) }
         let loweredComparison =
-            "Brightest terminal text (left, middle, right) at 45%: \(faded), lowered: \(loweredBrightness)"
+            "Brightest terminal text (left, middle, right) at 45%: \(faded), at \(loweredValue): \(loweredBrightness)"
         XCTAssertLessThan(loweredBrightness[0], faded[0] * 0.8, loweredComparison)
         XCTAssertLessThan(loweredBrightness[2], faded[2] * 0.8, loweredComparison)
         XCTAssertEqual(loweredBrightness[1], faded[1], accuracy: 0.1, loweredComparison)
+        XCTAssertGreaterThan(loweredBrightness[0], 0.15, loweredComparison)
+        XCTAssertGreaterThan(loweredBrightness[2], 0.15, loweredComparison)
         screenshot("inactive-panes-lowered", app: app, window: mainWindow)
 
         let middleHeader = app.descendants(matching: .any).matching(identifier: "pane-header-middle").firstMatch
@@ -503,6 +508,8 @@ final class ScreenshotTests: BaseTestCase {
         XCTAssertLessThan(faded[0], unfaded[0] * 0.8, comparison)
         XCTAssertLessThan(faded[2], unfaded[2] * 0.8, comparison)
         XCTAssertEqual(faded[1], unfaded[1], accuracy: 0.1, comparison)
+        XCTAssertGreaterThan(unfaded[0], 0.85, comparison)
+        XCTAssertGreaterThan(unfaded[2], 0.85, comparison)
         screenshot("inactive-panes-100", app: app, window: mainWindow)
     }
 }
