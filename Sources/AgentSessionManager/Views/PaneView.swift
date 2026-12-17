@@ -31,7 +31,6 @@ struct PaneView: View {
                     .opacity(opacity)
                 terminalBody
                 statusLine
-                    .opacity(opacity)
             }
 
             if case .exited(let code) = pane.terminalController?.processState,
@@ -457,6 +456,7 @@ struct PaneView: View {
                 viewportWidth: paneWidth,
                 profileName: resolvedProfileName
             )
+            .opacity(opacity)
         }
     }
 

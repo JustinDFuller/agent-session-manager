@@ -440,15 +440,13 @@ final class ScreenshotTests: BaseTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [middleActive], timeout: 5), .completed)
         let textDeadline = Date().addingTimeInterval(20)
         var faded = terminals.map { brightestLuminance(of: $0) }
-        while faded.contains(where: { $0 < 0.3 }), Date() < textDeadline {
+        while faded.contains(where: { $0 < 0.3 }) || faded[1] < 0.85, Date() < textDeadline {
             RunLoop.current.run(until: Date().addingTimeInterval(0.5))
             faded = terminals.map { brightestLuminance(of: $0) }
         }
         XCTAssertGreaterThan(faded[1], 0.85, "Brightest terminal text (left, middle, right): \(faded)")
         XCTAssertGreaterThan(faded[0], 0.3, "Brightest terminal text (left, middle, right): \(faded)")
         XCTAssertGreaterThan(faded[2], 0.3, "Brightest terminal text (left, middle, right): \(faded)")
-        XCTAssertLessThan(faded[0], faded[1] * 0.8, "Brightest terminal text (left, middle, right): \(faded)")
-        XCTAssertLessThan(faded[2], faded[1] * 0.8, "Brightest terminal text (left, middle, right): \(faded)")
         screenshot("inactive-panes-default", app: app, window: mainWindow)
 
         app.typeKey(",", modifierFlags: .command)
@@ -465,6 +463,12 @@ final class ScreenshotTests: BaseTestCase {
         screenshot("inactive-panes-lowered-settings-open", app: app, window: mainWindow)
         app.typeKey(",", modifierFlags: .command)
         waitForDisappear(opacitySlider)
+        let loweredBrightness = terminals.map { brightestLuminance(of: $0) }
+        let loweredComparison =
+            "Brightest terminal text (left, middle, right) at 45%: \(faded), lowered: \(loweredBrightness)"
+        XCTAssertLessThan(loweredBrightness[0], faded[0] * 0.8, loweredComparison)
+        XCTAssertLessThan(loweredBrightness[2], faded[2] * 0.8, loweredComparison)
+        XCTAssertEqual(loweredBrightness[1], faded[1], accuracy: 0.1, loweredComparison)
         screenshot("inactive-panes-lowered", app: app, window: mainWindow)
 
         let middleHeader = app.descendants(matching: .any).matching(identifier: "pane-header-middle").firstMatch
@@ -495,8 +499,10 @@ final class ScreenshotTests: BaseTestCase {
         app.typeKey(",", modifierFlags: .command)
         waitForDisappear(opacitySlider)
         let unfaded = terminals.map { brightestLuminance(of: $0) }
-        XCTAssertEqual(unfaded[0], unfaded[1], accuracy: 0.1, "Brightest terminal text at 100%: \(unfaded)")
-        XCTAssertEqual(unfaded[2], unfaded[1], accuracy: 0.1, "Brightest terminal text at 100%: \(unfaded)")
+        let comparison = "Brightest terminal text (left, middle, right) at 45%: \(faded), at 100%: \(unfaded)"
+        XCTAssertLessThan(faded[0], unfaded[0] * 0.8, comparison)
+        XCTAssertLessThan(faded[2], unfaded[2] * 0.8, comparison)
+        XCTAssertEqual(faded[1], unfaded[1], accuracy: 0.1, comparison)
         screenshot("inactive-panes-100", app: app, window: mainWindow)
     }
 }

@@ -47,9 +47,8 @@ Right-click anywhere on a pane to open its context menu. **Copy** and **Paste** 
 
 ### Change how faded inactive panes are
 
-1. Choose **Agent Session Manager → Settings…** or press ⌘,.
-2. Select **Panes** in the sidebar.
-3. Under **Appearance**, drag **Inactive Pane Opacity**. Lower values fade the panes other than the active pane more. Choose 100% to turn the fade off.
+1. Press ⌘, to open Settings, then select **Panes** in the sidebar.
+2. Under **Appearance**, drag **Inactive Pane Opacity**. Lower values fade the panes other than the active pane more. Choose 100% to turn the fade off.
 
 ### Open a shell in a pane's working directory
 
