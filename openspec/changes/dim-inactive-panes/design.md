@@ -5,7 +5,7 @@
 Two different ideas in the code both get called "focus":
 
 - **Active pane.** `AppState.activePaneID` is the pane that receives keystrokes. It is set by clicks (the left-mouse-down monitor in `App.swift`), by tab switches (`AppState.switchToTab`), by notification navigation, and by the `panes_focus` agent-control tool. `PaneView` uses it for the 3-point accent border. This change fades every pane except this one.
-- **Focus Pane mode.** `Tab.focusedPaneID`, with `PaneView.isFocused` and `PaneGridCell.isFocused`, means one pane fills the tab and its siblings move off-screen. The new code must not read these to decide what to fade.
+- **Focus Pane mode.** `Tab.focusedPaneID`, with `PaneView.isFocused` and `PaneGridCell.isFocused`, means one pane fills the tab and its siblings move off-screen. The new code reads Focus Pane mode only to turn the fade off while the tab is in it; it never uses these to decide which pane is active.
 
 Each tab renders as `PaneGridView` → `PaneGridLayout` → one `PaneGridCell` per pane → `PaneView` → `TerminalRepresentable`, which hosts SwiftTerm's AppKit view. `PaneGridView` already reads `appState.activePaneID` and `tab.focusedPaneID` while building cells.
 
