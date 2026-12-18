@@ -37,3 +37,9 @@ None. Focus Pane mode, which shows one pane and hides the others, keeps its exis
 - Fading panes when the app or its window is not frontmost. The fade depends only on which pane is active within the tab.
 - Changing how Focus Pane mode looks, or changing the active pane's border.
 - Animating the fade.
+
+## Follow-ups after merge
+
+- Add UI tests for the scenarios that have no automated test yet: a one-pane tab is not faded, a tab with no active pane is not faded, a faded pane still shows output, a faded pane's right-click menu still opens, and the lowest setting shows 15%.
+- Measure the fade while Settings is still open. This needs a way to keep the Settings window from covering the panes in the screenshot test.
+- Regenerate `assets/img/docs/split-panes.png` with the screenshot test so the how-to guide's example shows the fade.
