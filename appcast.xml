@@ -77,5 +77,13 @@ Pc6L0OJFE4vt7xD392TtBOEsMSEdfL5NlH6irg5KqZNKRTwGrn05MUZWoOqs218KptKk0hwoe11g1V1l
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
       <enclosure url="https://agent-session-manager.justindfuller.com/downloads/AgentSessionManager-0.0.11-300.dmg" length="13691859" type="application/octet-stream" sparkle:edSignature="uwGuNxVFqb9t/TjcinnR+fM0MtU2w8uupiHEAFkukygV3Z4X+niFYFUwRYbMbnHf2HJyD+SrUVkrD81yRkIyBg==" />
     </item>
+    <item>
+      <title>Agent Session Manager 0.0.12</title>
+      <pubDate>Sat, 19 Dec 2026 22:07:12 +0000</pubDate>
+      <sparkle:version>304</sparkle:version>
+      <sparkle:shortVersionString>0.0.12</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <enclosure url="https://agent-session-manager.justindfuller.com/downloads/AgentSessionManager-0.0.12-304.dmg" length="13689825" type="application/octet-stream" sparkle:edSignature="i6FiIcF7Fqaa15nThcsMPmki6744Va9xtqoVGhZMffM6D5EsfCLMyuilff0omI7POUwBRDHTtK6SxgUdmL3aAA==" />
+    </item>
 </channel>
 </rss>
