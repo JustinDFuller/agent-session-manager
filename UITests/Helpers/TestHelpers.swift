@@ -18,7 +18,7 @@ extension XCTestCase {
         }
     }
 
-    func brightestLuminance(of element: XCUIElement) -> Double {
+    func terminalLuminanceRange(of element: XCUIElement) -> Double {
         guard let image = element.screenshot().image.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
             return 0
         }
@@ -36,14 +36,16 @@ extension XCTestCase {
             return true
         }
         guard drawn else { return 0 }
+        var darkest = 1.0
         var brightest = 0.0
         for index in stride(from: 0, to: pixels.count, by: 4) {
             let luminance =
                 (0.2126 * Double(pixels[index]) + 0.7152 * Double(pixels[index + 1])
                     + 0.0722 * Double(pixels[index + 2])) / 255
+            darkest = min(darkest, luminance)
             brightest = max(brightest, luminance)
         }
-        return brightest
+        return brightest - darkest
     }
 }
 

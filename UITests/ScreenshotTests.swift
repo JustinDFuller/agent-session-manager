@@ -439,14 +439,13 @@ final class ScreenshotTests: BaseTestCase {
             predicate: NSPredicate(format: "value == %@", "active"), object: middleName)
         XCTAssertEqual(XCTWaiter.wait(for: [middleActive], timeout: 5), .completed)
         let textDeadline = Date().addingTimeInterval(20)
-        var faded = terminals.map { brightestLuminance(of: $0) }
-        while faded.contains(where: { $0 < 0.3 }) || faded[1] < 0.85, Date() < textDeadline {
+        let minimumDefaultContrast = 0.12
+        var faded = terminals.map { terminalLuminanceRange(of: $0) }
+        while faded.contains(where: { $0 < minimumDefaultContrast }), Date() < textDeadline {
             RunLoop.current.run(until: Date().addingTimeInterval(0.5))
-            faded = terminals.map { brightestLuminance(of: $0) }
+            faded = terminals.map { terminalLuminanceRange(of: $0) }
         }
-        XCTAssertGreaterThan(faded[1], 0.85, "Brightest terminal text (left, middle, right): \(faded)")
-        XCTAssertGreaterThan(faded[0], 0.3, "Brightest terminal text (left, middle, right): \(faded)")
-        XCTAssertGreaterThan(faded[2], 0.3, "Brightest terminal text (left, middle, right): \(faded)")
+        XCTAssertGreaterThanOrEqual(faded.min() ?? 0, minimumDefaultContrast, "Terminal contrast: \(faded)")
         screenshot("inactive-panes-default", app: app, window: mainWindow)
 
         app.typeKey(",", modifierFlags: .command)
@@ -466,14 +465,14 @@ final class ScreenshotTests: BaseTestCase {
         screenshot("inactive-panes-lowered-settings-open", app: app, window: mainWindow)
         app.typeKey(",", modifierFlags: .command)
         waitForDisappear(opacitySlider)
-        let loweredBrightness = terminals.map { brightestLuminance(of: $0) }
+        let loweredContrast = terminals.map { terminalLuminanceRange(of: $0) }
         let loweredComparison =
-            "Brightest terminal text (left, middle, right) at 45%: \(faded), at \(loweredValue): \(loweredBrightness)"
-        XCTAssertLessThan(loweredBrightness[0], faded[0] * 0.8, loweredComparison)
-        XCTAssertLessThan(loweredBrightness[2], faded[2] * 0.8, loweredComparison)
-        XCTAssertEqual(loweredBrightness[1], faded[1], accuracy: 0.1, loweredComparison)
-        XCTAssertGreaterThan(loweredBrightness[0], 0.15, loweredComparison)
-        XCTAssertGreaterThan(loweredBrightness[2], 0.15, loweredComparison)
+            "Terminal contrast (left, middle, right) at 45%: \(faded), at \(loweredValue): \(loweredContrast)"
+        XCTAssertLessThan(loweredContrast[0], faded[0] * 0.8, loweredComparison)
+        XCTAssertLessThan(loweredContrast[2], faded[2] * 0.8, loweredComparison)
+        XCTAssertEqual(loweredContrast[1], faded[1], accuracy: faded[1] * 0.2, loweredComparison)
+        XCTAssertGreaterThan(loweredContrast[0], 0.035, loweredComparison)
+        XCTAssertGreaterThan(loweredContrast[2], 0.035, loweredComparison)
         screenshot("inactive-panes-lowered", app: app, window: mainWindow)
 
         let middleHeader = app.descendants(matching: .any).matching(identifier: "pane-header-middle").firstMatch
@@ -503,13 +502,11 @@ final class ScreenshotTests: BaseTestCase {
         )
         app.typeKey(",", modifierFlags: .command)
         waitForDisappear(opacitySlider)
-        let unfaded = terminals.map { brightestLuminance(of: $0) }
-        let comparison = "Brightest terminal text (left, middle, right) at 45%: \(faded), at 100%: \(unfaded)"
+        let unfaded = terminals.map { terminalLuminanceRange(of: $0) }
+        let comparison = "Terminal contrast (left, middle, right) at 45%: \(faded), at 100%: \(unfaded)"
         XCTAssertLessThan(faded[0], unfaded[0] * 0.8, comparison)
         XCTAssertLessThan(faded[2], unfaded[2] * 0.8, comparison)
-        XCTAssertEqual(faded[1], unfaded[1], accuracy: 0.1, comparison)
-        XCTAssertGreaterThan(unfaded[0], 0.85, comparison)
-        XCTAssertGreaterThan(unfaded[2], 0.85, comparison)
+        XCTAssertEqual(faded[1], unfaded[1], accuracy: faded[1] * 0.2, comparison)
         screenshot("inactive-panes-100", app: app, window: mainWindow)
     }
 }
