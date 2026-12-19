@@ -45,6 +45,11 @@ Right-click anywhere on a pane to open its context menu. **Copy** and **Paste** 
 - **Copy** — copies the selected text and clears the selection. The item is greyed out when nothing is selected.
 - **Paste** — sends clipboard text through the terminal's bracketed-paste path. Agent TUIs receive it as a single paste event. ⌘C and ⌘V work as before.
 
+### Change how faded inactive panes are
+
+1. Press ⌘, to open Settings, then select **Panes** in the sidebar.
+2. Under **Appearance**, drag **Inactive Pane Opacity**. Lower values fade the panes other than the active pane more. Choose 100% to turn the fade off.
+
 ### Open a shell in a pane's working directory
 
 1. Open the pane's context menu.
@@ -64,7 +69,7 @@ If the pane uses a Git worktree managed by Agent Session Manager, closing it may
 
 ## What you should see
 
-The tab bar remains at the top of the window, and panes appear below it in a grid. Adding panes changes the grid layout while keeping each terminal session visible.
+The tab bar remains at the top of the window, and panes appear below it in a grid. Adding panes changes the grid layout while keeping each terminal session visible. By default, panes other than the active pane are faded, so the pane that receives your typing stands out. Click a pane to make it the active pane.
 
 ### Session names
 

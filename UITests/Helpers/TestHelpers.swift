@@ -1,10 +1,11 @@
+import AppKit
 import XCTest
 
 let mainWindowTitle = "Agent Session Manager (Dev)"
 
 extension XCTestCase {
-    func screenshot(_ name: String, app: XCUIApplication) {
-        let captured = app.windows.firstMatch.screenshot()
+    func screenshot(_ name: String, app: XCUIApplication, window: XCUIElement? = nil) {
+        let captured = (window ?? app.windows.firstMatch).screenshot()
         let attachment = XCTAttachment(screenshot: captured)
         attachment.name = name
         attachment.lifetime = .keepAlways
@@ -15,6 +16,36 @@ extension XCTestCase {
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             try? captured.pngRepresentation.write(to: dir.appendingPathComponent("\(name).png"))
         }
+    }
+
+    func terminalLuminanceRange(of element: XCUIElement) -> Double {
+        guard let image = element.screenshot().image.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
+            return 0
+        }
+        let width = image.width
+        let height = image.height
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard
+                let context = CGContext(
+                    data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                    bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        guard drawn else { return 0 }
+        var darkest = 1.0
+        var brightest = 0.0
+        for index in stride(from: 0, to: pixels.count, by: 4) {
+            let luminance =
+                (0.2126 * Double(pixels[index]) + 0.7152 * Double(pixels[index + 1])
+                    + 0.0722 * Double(pixels[index + 2])) / 255
+            darkest = min(darkest, luminance)
+            brightest = max(brightest, luminance)
+        }
+        return brightest - darkest
     }
 }
 

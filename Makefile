@@ -256,7 +256,7 @@ reset-app-state:
     pr-tracking-settings.json tracing-settings.json pr-polling-settings.json \
     terminal-settings.json worktree-base-ref.json exit-behavior.json \
     env-var-settings.json profiles.json session-name-settings.json \
-    shell-settings.json onboarding-settings.json activity-indicator-settings.json \
+    shell-settings.json onboarding-settings.json activity-indicator-settings.json pane-appearance-settings.json \
 	    focus-mode-settings.json update-check-settings.json \
 	    agent-control-settings.json app-lifecycle.json app-lifecycle.lock; do \
 		rm -f "$(HOME)/Library/Application Support/agent-session-manager/$$f"; \
@@ -275,7 +275,7 @@ reset-app-state-dev:
     pr-tracking-settings.json tracing-settings.json pr-polling-settings.json \
     terminal-settings.json worktree-base-ref.json exit-behavior.json \
     env-var-settings.json profiles.json session-name-settings.json \
-    shell-settings.json onboarding-settings.json activity-indicator-settings.json \
+    shell-settings.json onboarding-settings.json activity-indicator-settings.json pane-appearance-settings.json \
 	    focus-mode-settings.json update-check-settings.json \
 	    agent-control-settings.json app-lifecycle.json app-lifecycle.lock; do \
 		rm -f "$(HOME)/Library/Application Support/agent-session-manager.dev/$$f"; \

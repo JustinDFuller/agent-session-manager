@@ -108,7 +108,7 @@ class BaseTestCase: XCTestCase {
             "shell-settings.json", "onboarding-settings.json",
             "activity-indicator-settings.json", "focus-mode-settings.json",
             "app-lifecycle.json", "app-lifecycle.lock",
-            "agent-control-settings.json",
+            "agent-control-settings.json", "pane-appearance-settings.json",
         ] {
             try? FileManager.default.removeItem(at: support.appending(path: file))
         }

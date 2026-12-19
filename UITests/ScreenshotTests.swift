@@ -418,4 +418,95 @@ final class ScreenshotTests: BaseTestCase {
 
         screenshot("invariant-dashboard")
     }
+
+    func testInactivePaneDimmingScreenshots() {
+        createTab(named: "DimTab")
+        createPane(named: "left")
+        createPane(named: "middle")
+        createPane(named: "right")
+        let mainWindow = app.windows[mainWindowTitle]
+        waitFor(mainWindow)
+
+        let terminals = ["left", "middle", "right"].map { name in
+            app.descendants(matching: .any).matching(identifier: "pane-terminal-\(name)").firstMatch
+        }
+        for terminal in terminals {
+            waitFor(terminal, timeout: 25)
+        }
+        terminals[1].click()
+        let middleName = app.staticTexts.matching(identifier: "pane-name-middle").firstMatch
+        let middleActive = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@", "active"), object: middleName)
+        XCTAssertEqual(XCTWaiter.wait(for: [middleActive], timeout: 5), .completed)
+        let textDeadline = Date().addingTimeInterval(20)
+        let minimumDefaultContrast = 0.12
+        var faded = terminals.map { terminalLuminanceRange(of: $0) }
+        while faded.contains(where: { $0 < minimumDefaultContrast }), Date() < textDeadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+            faded = terminals.map { terminalLuminanceRange(of: $0) }
+        }
+        XCTAssertGreaterThanOrEqual(faded.min() ?? 0, minimumDefaultContrast, "Terminal contrast: \(faded)")
+        screenshot("inactive-panes-default", app: app, window: mainWindow)
+
+        app.typeKey(",", modifierFlags: .command)
+        let panesTab = app.descendants(matching: .any).matching(identifier: "settings-sidebar-panes").firstMatch
+        waitFor(panesTab)
+        panesTab.click()
+        let opacitySlider = app.sliders["settings-panes-inactive-pane-opacity"]
+        let opacityLabel = app.staticTexts["settings-panes-inactive-pane-opacity-value"]
+        waitFor(opacitySlider)
+        opacitySlider.adjust(toNormalizedSliderPosition: 0)
+        let lowered = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value IN %@", ["15%", "20%", "25%", "30%"]), object: opacityLabel)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [lowered], timeout: 5), .completed,
+            "Inactive Pane Opacity after moving the slider down: \(String(describing: opacityLabel.value))")
+        let loweredValue = String(describing: opacityLabel.value)
+        screenshot("inactive-panes-lowered-settings-open", app: app, window: mainWindow)
+        app.typeKey(",", modifierFlags: .command)
+        waitForDisappear(opacitySlider)
+        let loweredContrast = terminals.map { terminalLuminanceRange(of: $0) }
+        let loweredComparison =
+            "Terminal contrast (left, middle, right) at 45%: \(faded), at \(loweredValue): \(loweredContrast)"
+        XCTAssertLessThan(loweredContrast[0], faded[0] * 0.8, loweredComparison)
+        XCTAssertLessThan(loweredContrast[2], faded[2] * 0.8, loweredComparison)
+        XCTAssertEqual(loweredContrast[1], faded[1], accuracy: faded[1] * 0.2, loweredComparison)
+        XCTAssertGreaterThan(loweredContrast[0], 0.035, loweredComparison)
+        XCTAssertGreaterThan(loweredContrast[2], 0.035, loweredComparison)
+        screenshot("inactive-panes-lowered", app: app, window: mainWindow)
+
+        let middleHeader = app.descendants(matching: .any).matching(identifier: "pane-header-middle").firstMatch
+        waitFor(middleHeader)
+        middleHeader.doubleClick()
+        let showAll = app.buttons["pane-show-all-middle"].firstMatch
+        waitFor(showAll)
+        screenshot("inactive-panes-focus-mode", app: app, window: mainWindow)
+        showAll.click()
+        waitFor(app.staticTexts["pane-name-left"].firstMatch)
+        screenshot("inactive-panes-after-focus-mode", app: app, window: mainWindow)
+
+        app.typeKey(",", modifierFlags: .command)
+        waitFor(panesTab)
+        panesTab.click()
+        waitFor(opacitySlider)
+        var attempts = 0
+        while opacityLabel.value as? String != "100%", attempts < 5 {
+            opacitySlider.adjust(toNormalizedSliderPosition: 1)
+            attempts += 1
+        }
+        let reached100 = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@", "100%"), object: opacityLabel)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [reached100], timeout: 5), .completed,
+            "Inactive Pane Opacity after moving the slider: \(String(describing: opacityLabel.value)), slider position \(opacitySlider.normalizedSliderPosition)"
+        )
+        app.typeKey(",", modifierFlags: .command)
+        waitForDisappear(opacitySlider)
+        let unfaded = terminals.map { terminalLuminanceRange(of: $0) }
+        let comparison = "Terminal contrast (left, middle, right) at 45%: \(faded), at 100%: \(unfaded)"
+        XCTAssertLessThan(faded[0], unfaded[0] * 0.8, comparison)
+        XCTAssertLessThan(faded[2], unfaded[2] * 0.8, comparison)
+        XCTAssertEqual(faded[1], unfaded[1], accuracy: faded[1] * 0.2, comparison)
+        screenshot("inactive-panes-100", app: app, window: mainWindow)
+    }
 }

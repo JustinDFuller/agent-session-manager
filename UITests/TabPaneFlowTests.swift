@@ -154,6 +154,34 @@ final class TabPaneFlowTests: BaseTestCase {
         waitForDisappear(app.staticTexts["pane-name-reader"].firstMatch)
     }
 
+    func testInactivePanesReportActiveState() {
+        createTab(named: "FadeTab")
+        createPane(named: "reader")
+        createPane(named: "worker")
+
+        let reader = app.staticTexts.matching(identifier: "pane-name-reader").firstMatch
+        let worker = app.staticTexts.matching(identifier: "pane-name-worker").firstMatch
+        waitFor(reader)
+        waitFor(worker)
+
+        let readerIsInactive = (reader.value as? String) == "inactive"
+        let inactivePane = readerIsInactive ? reader : worker
+        let activePane = readerIsInactive ? worker : reader
+        let inactiveName = readerIsInactive ? "reader" : "worker"
+        XCTAssertEqual(activePane.value as? String, "active")
+        XCTAssertEqual(inactivePane.value as? String, "inactive")
+
+        let inactiveTerminal = app.descendants(matching: .any)
+            .matching(identifier: "pane-terminal-\(inactiveName)").firstMatch
+        waitFor(inactiveTerminal)
+        inactiveTerminal.click()
+
+        let becameActive = NSPredicate(format: "value == %@", "active")
+        let swapped = XCTNSPredicateExpectation(predicate: becameActive, object: inactivePane)
+        XCTAssertEqual(XCTWaiter.wait(for: [swapped], timeout: 5), .completed)
+        XCTAssertEqual(activePane.value as? String, "inactive")
+    }
+
     func testNewPaneOptionListsRemainScrollableAndActionsReachable() {
         createTab(named: "OptionsTab")
         app.typeKey("p", modifierFlags: .command)

@@ -27,6 +27,7 @@ struct TerminalScrollbackTelemetry {
 struct TerminalRepresentable: NSViewRepresentable {
     let controller: TerminalController
     let isActive: Bool
+    let opacity: Double
     let scrollbackLimit: ScrollbackLimit
     let scrollbackSource: String
     let paneID: String
@@ -43,6 +44,7 @@ struct TerminalRepresentable: NSViewRepresentable {
     func updateNSView(_ nsView: LocalProcessTerminalView, context: Context) {
         context.coordinator.startIfNeeded(view: nsView, controller: controller)
         context.coordinator.focusIfNeeded(view: nsView, isActive: isActive)
+        nsView.alphaValue = opacity
         let resolvedLines = scrollbackLimit.resolvedLines
         let capacityChanged = context.coordinator.lastAppliedScrollbackLines != resolvedLines
         if capacityChanged {
