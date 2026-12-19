@@ -715,17 +715,18 @@ final class CodexStatusProviderTests: XCTestCase {
     }
 
     func testBuildCodexCommandRegistersAppOwnedHooks() {
-        let command = Tab.buildCodexCommand(hookScriptPath: "/tmp/hook path.py", extraArgs: ["--model", "gpt-5.1"])
+        let extraArgs = ["--model", "gpt-5.1", "-c", "model_reasoning_effort=high"]
+        let command = Tab.buildCodexCommand(hookScriptPath: "/tmp/hook path.py", extraArgs: extraArgs)
+        let appArgs = command.dropLast(extraArgs.count)
+        let hookOverrides = appArgs.filter { $0.hasPrefix("hooks.") }
+        let hookKeys = hookOverrides.compactMap { $0.split(separator: "=", maxSplits: 1).first.map(String.init) }
 
-        XCTAssertTrue(command.contains("codex"))
-        XCTAssertTrue(command.contains("--dangerously-bypass-hook-trust"))
-        XCTAssertTrue(command.contains("features.hooks=true"))
-        XCTAssertTrue(command.contains(where: { $0.hasPrefix("hooks.SessionStart=") }))
-        XCTAssertTrue(command.contains(where: { $0.hasPrefix("hooks.UserPromptSubmit=") }))
-        XCTAssertTrue(command.contains(where: { $0.hasPrefix("hooks.Stop=") }))
-        XCTAssertTrue(command.contains(where: { $0.contains("/tmp/hook path.py") }))
-        XCTAssertTrue(command.contains("--model"))
-        XCTAssertTrue(command.contains("gpt-5.1"))
+        XCTAssertEqual(appArgs.first, "codex")
+        XCTAssertTrue(appArgs.contains("--dangerously-bypass-hook-trust"))
+        XCTAssertTrue(appArgs.contains("features.hooks=true"))
+        XCTAssertEqual(hookKeys, ["hooks.SessionStart", "hooks.UserPromptSubmit", "hooks.Stop"])
+        XCTAssertTrue(hookOverrides.allSatisfy { $0.contains("/tmp/hook path.py") })
+        XCTAssertEqual(Array(command.suffix(extraArgs.count)), extraArgs)
     }
 }
 

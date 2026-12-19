@@ -961,7 +961,7 @@ extension Tab {
             .replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: "\"", with: "\\\"")
         let commandValue = "[{hooks=[{type=\"command\",command=\"\(escapedHookCommand)\",timeout=5}]}]"
-        let hookEvents = ["SessionStart", "UserPromptSubmit", "Stop", "StopFailure"]
+        let hookEvents = ["SessionStart", "UserPromptSubmit", "Stop"]
         var args: [String] = [
             "codex",
             "--dangerously-bypass-hook-trust",
